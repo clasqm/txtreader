@@ -1,10 +1,15 @@
 #include "TxtReader.h"
-#include <QTextCodec>
+#include <QApplication>
+#include <QString>
+
 int main(int argc,char ** argv)
 {
 	QApplication app(argc,argv);
-	QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-	TxtReader * txtReader = new TxtReader(0,argv[1]);
+	//Qt5: QTextCodec::setCodecForTr() no longer exists, tr() strings are UTF-8 by default.
+	QString infile;
+	if (argc > 1)
+		infile = QString::fromLocal8Bit(argv[1]);
+	TxtReader * txtReader = new TxtReader(0,infile);
 	//txtReader->setWindowFlags(Qt::FramelessWindowHint);
 	//txtReader->setWindowTitle(QObject::tr("TXT Reader --- By lsyer"));
 	txtReader->setMinimumSize(200,150);

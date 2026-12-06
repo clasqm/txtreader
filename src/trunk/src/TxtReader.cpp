@@ -19,8 +19,8 @@ TxtReader::TxtReader(QWidget * parent,QString infile)
 	o_isfullscreen = settings.value("o_isfullscreen", 0).toBool();
 	bgColor=QColor(settings.value("bgColor", QColor("#ffffff")).toString());
 	bgImage = settings.value("bgImage", QString("")).toString();
-	codecstr = settings.value("codecstr", QString("GB2312")).toString();
-	uilang = settings.value("uilang", QString("zh_CN")).toString();
+	codecstr = settings.value("codecstr", QString("UTF-8")).toString();
+	uilang = settings.value("uilang", QString("English")).toString();
 	int j = settings.value("bookmarknum", 0).toInt()+1;
 	for(int k=1;k < j;++k){
 		QAction * bookmark = new QAction(settings.value(tr("bookmark%1words").arg(k)/*, QString(tr("未知标签"))*/).toString(), this);
@@ -32,7 +32,7 @@ TxtReader::TxtReader(QWidget * parent,QString infile)
 	createActions();
 	createLanguageMenu();
 	createTrayIcon();
-	setStyleSheet( "TxtReader {background-color: "+bgColor.name()+";background-image: url("+bgImage+");background-position:center;;}");
+	applyBackgroundStyle();
 	doc.setDefaultFont(txtFont);
 	
 	if(o_isfullscreen){
@@ -54,7 +54,7 @@ TxtReader::TxtReader(QWidget * parent,QString infile)
 	this->setWindowIcon(icon);
 	trayIcon->setToolTip(QString("TxtReader %1").arg(version));
 	trayIcon->show();
-	QGridLayout *layout = new QGridLayout;
+	layout = new QGridLayout;
 	viewer=new readerView(&doc,this);
 	viewer->ctx.palette.setColor(QPalette::Text, txtColor);
 	//viewer->viewpage(index);
@@ -77,6 +77,15 @@ TxtReader::TxtReader(QWidget * parent,QString infile)
 
 void TxtReader::resizeEvent(QResizeEvent *)
 {
+}
+
+void TxtReader::applyBackgroundStyle()
+{
+	QString sheet = QString("TxtReader {background-color: %1;").arg(bgColor.name());
+	if (!bgImage.isEmpty())
+		sheet += QString("background-image: url(%1); background-position: center;").arg(bgImage);
+	sheet += "}";
+	setStyleSheet(sheet);
 }
 
 void TxtReader::changepagecount()
@@ -115,7 +124,7 @@ int TxtReader::loadFile(const QString &fileName)
 
 	QTextStream in(&file);
 	//printf("codec:%s\n",(const char *)codecstr.toLocal8Bit());
-	in.setCodec((const char *)codecstr.toLocal8Bit());
+	in.setCodec(codecstr.toLatin1().constData());
 	QApplication::setOverrideCursor(Qt::WaitCursor);
 	doc.setPlainText(in.readAll());
 	QApplication::restoreOverrideCursor();
@@ -407,7 +416,7 @@ void TxtReader::setcodecstr(QAction *action)
 void TxtReader::jumptoindex()
 {
      bool ok;
-     int i = QInputDialog::getInteger(this, QString("TxtReader %1").arg(version),
+     int i = QInputDialog::getInt(this, QString("TxtReader %1").arg(version),
                                           tr("Jump to:"), index,1,doc.pageCount(),1, &ok);
      if (ok)
          setindex(i);
@@ -495,7 +504,7 @@ void TxtReader::setbgcolor()
 	QColor Color = QColorDialog::getColor(bgColor, this);
 	if (Color.isValid()) {
 		bgColor=Color;
-		setStyleSheet( "TxtReader {background-color: "+bgColor.name()+";background-image: url("+bgImage+");background-position:center;;}");
+	applyBackgroundStyle();
 	}
 	return ;
 }
@@ -504,7 +513,7 @@ void TxtReader::setbgimage()
     QString fileName = QFileDialog::getOpenFileName(this,tr("Select bg-image"),QFileInfo(bgImage).dir().path(),tr("picture files (*.png *.jpg *.jpeg *.gif)"));
     if (!fileName.isEmpty()) {
     	bgImage=fileName;
-		setStyleSheet( "TxtReader {background-color: "+bgColor.name()+";background-image: url("+bgImage+");background-position:center;;}");  	
+	applyBackgroundStyle();
     }
 	return ;
 }
@@ -512,7 +521,7 @@ void TxtReader::delbgimage()
 {
     bgImage = "";
     bgColor=QColor(Qt::white);
-	setStyleSheet( "TxtReader {background-color: "+bgColor.name()+";background-image: url("+bgImage+");background-position:center;}");  	
+	applyBackgroundStyle();
 }
 void TxtReader::hideAndRestore()
 {
@@ -671,7 +680,8 @@ void TxtReader::keyPressEvent(QKeyEvent * event)
 	} else if (event->key() == Qt::Key_Left || event->key() == Qt::Key_Up){
 		setindex(index - 1);
 	} else if (event->key() == Qt::Key_Escape) {
-		myhide();
+		//Qt5 port: Esc used to only hide the window, leaving the reader in memory.
+		quitaction();
 	} else {
 		QWidget::keyPressEvent(event);
 	}
@@ -679,9 +689,10 @@ void TxtReader::keyPressEvent(QKeyEvent * event)
 }
 void TxtReader::mousePressEvent(QMouseEvent *event)
 {
-	if(this->x()+3*this->width()/4< event->globalX() && event->globalX() < this->x()+this->width()){
+	const QPoint cursorPos = event->globalPos();
+	if(this->x()+3*this->width()/4< cursorPos.x() && cursorPos.x() < this->x()+this->width()){
 		setindex(index + 1);
-	}else if(this->x()< event->globalX() && event->globalX() < this->x()+this->width()/4){
+	}else if(this->x()< cursorPos.x() && cursorPos.x() < this->x()+this->width()/4){
 		setindex(index - 1);
 	}else if (event->button() == Qt::LeftButton) {
 		dragPosition = event->globalPos() - frameGeometry().topLeft();
@@ -732,7 +743,7 @@ void TxtReader::dropEvent(QDropEvent *event)
 void TxtReader::paintEvent(QPaintEvent *)
 {
     QStyleOption opt;
-    opt.init(this);
+    opt.initFrom(this);
     QPainter p(this);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
 }

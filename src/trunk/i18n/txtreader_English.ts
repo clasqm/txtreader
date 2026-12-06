@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS><TS version="1.1" language="zh_CN">
-<defaultcodec></defaultcodec>
+<!DOCTYPE TS><TS version="2.1" language="en">
 <context>
     <name>TxtReader</name>
     <message>
@@ -216,7 +215,7 @@
     <message>
         <location filename="../src/TxtReader.cpp" line="387"/>
         <source>&lt;p align=center&gt;Txt Reader %1 &lt;/p&gt;&lt;p align=right&gt; Design by &lt;a href=&apos;http://lishao378.blog.sohu.com&apos; target=_blank&gt;lsyer&lt;/a&gt;&lt;/p&gt;&lt;p align=center&gt;CopyLeft(C)2006-2008&lt;/p&gt;</source>
-        <translation>&lt;p align=center&gt;Txt Reader（文本阅读器） %1 &lt;/p&gt;&lt;p align=right&gt; Design by &lt;a href=&apos;http://lishao378.blog.sohu.com&apos; target=_blank&gt;lsyer&lt;/a&gt;&lt;/p&gt;&lt;p align=center&gt;CopyLeft(C)2006-2008&lt;/p&gt;</translation>
+        <translation>&lt;p align=center&gt;Txt Reader %1 &lt;/p&gt;&lt;p align=right&gt; Design by &lt;a href=&apos;http://lishao378.blog.sohu.com&apos; target=_blank&gt;lsyer&lt;/a&gt;&lt;/p&gt;&lt;p align=center&gt;CopyLeft(C)2006-2008&lt;/p&gt;</translation>
     </message>
 </context>
 </TS>

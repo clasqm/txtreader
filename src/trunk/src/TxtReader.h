@@ -18,6 +18,22 @@
 #include <QStyleOption>
 #include <QTranslator>
 #include <QUrl>
+#include <QAction>
+#include <QActionGroup>
+#include <QKeyEvent>
+#include <QMouseEvent>
+#include <QResizeEvent>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QContextMenuEvent>
+#include <QPaintEvent>
+#include <QStyle>
+#include <QPainter>
+#include <QPalette>
+#include <QDir>
+#include <QFileInfo>
+#include <QMap>
+#include <QStringList>
 #include "readerview.h"
 class TxtReader : public QWidget
 {
@@ -48,6 +64,7 @@ private:
 	QPoint dragPosition;
 	void setindex(int page);
 	int loadFile(const QString &fileName);
+	void applyBackgroundStyle();
 	QIcon icon;
 	QAction *openAct;
 	QAction *aboutAct;
