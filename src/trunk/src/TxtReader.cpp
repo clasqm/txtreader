@@ -137,7 +137,7 @@ int TxtReader::loadFile(const QString &fileName)
 void TxtReader::readOrInstruction(){
 	static int i = 0;
 	static int page;
-	i = ++i % 2;
+	i = (i + 1) % 2;
 	if(i){
 		page = index;
 		showinstruction();
