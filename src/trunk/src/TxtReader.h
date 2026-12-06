@@ -25,6 +25,7 @@
 #include <QResizeEvent>
 #include <QDragEnterEvent>
 #include <QDropEvent>
+#include <QMimeData>
 #include <QContextMenuEvent>
 #include <QPaintEvent>
 #include <QStyle>
